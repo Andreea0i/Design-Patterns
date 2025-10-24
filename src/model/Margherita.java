@@ -5,7 +5,7 @@ import util.PizzaConfig;
 public class Margherita implements Pizza {
     @Override
     public String getName() {
-        return PizzaConfig.NAME_MARGHERITA;
+        return "Margherita";
     }
     @Override
     public double getBasePrice() {
