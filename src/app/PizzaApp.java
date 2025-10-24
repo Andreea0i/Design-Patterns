@@ -1,7 +1,7 @@
 package app;
 
 import factory.*;
-import model.Pizza;
+import model.*;
 import service.PriceCalculator;
 import Strategy.*;
 import util.PizzaConfig;
@@ -10,7 +10,7 @@ import java.util.Scanner;
 
 public class PizzaApp {
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
+        Scanner scanner = new Scanner(System.in);
         PizzaFactory factory = new MenuPizzaFactory();
 
         System.out.println("Choose your deal:");
@@ -18,7 +18,7 @@ public class PizzaApp {
         System.out.println("2. Student (-10%)");
         System.out.println("3. Happy Hour (-20%)");
         System.out.print("Choice: ");
-        String discountChoice = sc.nextLine();
+        String discountChoice = scanner.nextLine();
 
         PricingStrategy strategy = switch (discountChoice) {
             case "2" -> new StudentPricing();
@@ -28,22 +28,41 @@ public class PizzaApp {
 
         PriceCalculator calculator = new PriceCalculator(strategy);
 
-        factory.printMenu();
-        System.out.print("Choose number: ");
-        String choice = sc.nextLine();
+        System.out.println("Choose pizza type:");
+        System.out.println("1. Single Pizza");
+        System.out.println("2. Half & Half Combo");
+        System.out.print("Choice: ");
+        String typeChoice = scanner.nextLine();
 
-        try {
-            Pizza pizza = factory.create(choice);
-            System.out.print("Quantity: ");
-            int qty = Integer.parseInt(sc.nextLine());
+        Pizza pizza;
 
-            double total = calculator.calculateTotal(pizza, qty);
+        if ("2".equals(typeChoice)) {
+            //creez half half
+            factory.printMenu();
+            System.out.print("First pizza: ");
+            Pizza pizza1 = factory.create(scanner.nextLine());
 
-            System.out.printf("%s x%d = %.2f %s%n",
-                    pizza.getName(), qty, total, PizzaConfig.CURRENCY);
+            factory.printMenu();
+            System.out.print("Second pizza: ");
+            Pizza pizza2 = factory.create(scanner.nextLine());
 
-        } catch (Exception e) {
-            System.out.println("Invalid choice!");
+            CompositePizza halfHalf = new CompositePizza();
+            halfHalf.add(pizza1);
+            halfHalf.add(pizza2);
+            pizza = halfHalf;
+        } else {
+            //sau normala
+            factory.printMenu();
+            System.out.print("Choose pizza: ");
+            pizza = factory.create(scanner.nextLine());
         }
+
+        System.out.print("Quantity: ");
+        int qty = Integer.parseInt(scanner.nextLine());
+
+        double total = calculator.calculateTotal(pizza, qty);
+
+        System.out.printf("%s x%d = %.2f %s%n",
+                pizza.getName(), qty, total, PizzaConfig.CURRENCY);
     }
 }
